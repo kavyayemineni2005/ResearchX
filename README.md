@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # ResearchX: Autonomous AI Research Assistant
 ### Agentware Hackathon — Track 3: Research & Study
 
@@ -148,3 +149,6 @@ ResearchX/
 - **Adversarial Text Sanitization**: All incoming PDF text passes through an automated sanitization filter stripping prompt injections and unauthorized instruction tags before processing.
 - **Fail-Safe Checkpointing**: SQLite relational persistence ensures research state is never lost even if the browser reloads.
 "# ResearchX" 
+=======
+# ResearchX
+>>>>>>> 200db32ffeef8af1b7391dfd53782b0ea68f7f30
