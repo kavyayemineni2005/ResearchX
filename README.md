@@ -147,3 +147,4 @@ ResearchX/
 - **No Required Paid API Keys**: ResearchX features a built-in autonomous synthesis engine that functions deterministically from real academic literature even without API keys. (Optionally, add `GEMINI_API_KEY` or `OPENAI_API_KEY` in `.env` if desired).
 - **Adversarial Text Sanitization**: All incoming PDF text passes through an automated sanitization filter stripping prompt injections and unauthorized instruction tags before processing.
 - **Fail-Safe Checkpointing**: SQLite relational persistence ensures research state is never lost even if the browser reloads.
+"# ResearchX" 
