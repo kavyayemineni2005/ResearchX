@@ -60,3 +60,48 @@ def test_study_generate_empty_topic_error():
     }
     res = client.post("/api/study/generate", json=payload)
     assert res.status_code == 400
+
+def test_universal_ai_search_endpoint():
+    # Test Google-style universal search for arbitrary question with unified AI answer & citations
+    payload = {
+        "query": "How do transformer attention mechanisms scale?",
+        "difficulty": "Intermediate"
+    }
+    res = client.post("/api/study/search", json=payload)
+    assert res.status_code == 200
+    data = res.json()
+    assert "introduction" in data
+    assert "simple_explanation" in data
+    assert "detailed_explanation" in data
+    assert len(data["real_world_examples"]) >= 1
+    assert len(data["important_points"]) >= 3
+    assert "conclusion" in data
+    assert len(data["suggested_followups"]) >= 2
+    assert "citations" in data
+    assert len(data["citations"]) >= 1
+
+def test_universal_ai_search_empty_error():
+    payload = {
+        "query": "   ",
+        "difficulty": "Beginner"
+    }
+    res = client.post("/api/study/search", json=payload)
+    assert res.status_code == 400
+
+def test_get_verified_deadlines():
+    res = client.get("/api/study/deadlines")
+    assert res.status_code == 200
+    data = res.json()
+    assert len(data) >= 5
+    for item in data:
+        assert item["title"]
+        assert item["official_link"].startswith("http")
+        assert item["category"] in [
+            "Hackathons",
+            "Internships & Jobs",
+            "Research Papers",
+            "Academic Exams",
+            "Scholarships & Competitions"
+        ]
+
+

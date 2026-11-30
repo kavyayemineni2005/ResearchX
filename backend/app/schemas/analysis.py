@@ -30,6 +30,7 @@ class ComparisonMatrixItem(BaseModel):
     year: Optional[int] = None
     research_problem: str
     methodology: str
+    datasets_used: str = "Empirical Evaluation Benchmark"
     key_findings: str
     limitations: str
     future_research: str

@@ -45,8 +45,8 @@ def start_research(request: StartResearchRequest, background_tasks: BackgroundTa
     )
 
 @router.get("", response_model=List[ResearchRunResponse])
-def list_runs(db: Session = Depends(get_db)):
-    runs = get_all_research_runs(db, limit=20)
+def list_runs(completed_only: bool = False, limit: int = 50, db: Session = Depends(get_db)):
+    runs = get_all_research_runs(db, limit=limit, completed_only=completed_only)
     response = []
     for r in runs:
         response.append(ResearchRunResponse(
@@ -159,14 +159,17 @@ def get_dossier(run_id: str, db: Session = Depends(get_db)):
     )
     matrix = [
         ComparisonMatrixRow(
+            paper_id=row.paper_id,
             paper_title=row.paper_title,
             arxiv_id=row.arxiv_id,
             authors=row.authors,
             year=row.year,
+            research_problem=row.research_problem,
             core_methodology=row.methodology,
-            datasets_used="Standard benchmark evaluation",
+            datasets_used=row.datasets_used,
             key_findings=row.key_findings,
-            limitations=row.limitations
+            limitations=row.limitations,
+            future_research=row.future_research
         )
         for row in comp_res.matrix
     ]

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Search,
   Sparkles,
@@ -12,6 +12,8 @@ import {
   ShieldCheck,
   CheckCircle2
 } from '../components/icons';
+import { apiClient } from '../api/client';
+import { ResearchRun } from '../types';
 import {
   SAMPLE_STATISTICS,
   SAMPLE_PAPERS,
@@ -27,6 +29,8 @@ interface DashboardPageProps {
   onSearchTopic: (query: string) => void;
   onSelectPaper: (paperId: string) => void;
   onStartResearch?: (params: ResearchInputParams) => void;
+  onLaunchDemo?: () => void;
+  onSelectSession?: (sessionId: string) => void;
   hasActiveSession?: boolean;
   hasCompletedSession?: boolean;
   latestRunTopic?: string;
@@ -37,11 +41,24 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   onSearchTopic,
   onSelectPaper,
   onStartResearch,
+  onLaunchDemo,
+  onSelectSession,
   hasActiveSession = false,
   hasCompletedSession = false,
   latestRunTopic
 }) => {
   const [topicQuery, setTopicQuery] = useState('');
+  const [recentSessions, setRecentSessions] = useState<ResearchRun[]>([]);
+
+  useEffect(() => {
+    apiClient.fetchRuns()
+      .then((runs: ResearchRun[]) => {
+        if (runs && runs.length > 0) {
+          setRecentSessions(runs.slice(0, 4));
+        }
+      })
+      .catch((e: any) => console.warn('Could not load recent runs on dashboard:', e));
+  }, []);
 
   const handleInputSubmit = (params: ResearchInputParams) => {
     if (onStartResearch) {
@@ -96,7 +113,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                 {hasActiveSession ? 'Autonomous Pipeline in Progress' : 'Research Dossier Ready'}
               </span>
               <p className="text-xs text-white font-medium line-clamp-1">
-                {latestRunTopic || 'Direct Preference Optimization vs RLHF: Reasoning & Length Bias'}
+                {latestRunTopic || 'Autonomous Research Session'}
               </p>
             </div>
           </div>
@@ -111,7 +128,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
       )}
 
       {/* Primary User Input Component: ResearchInputCard with all 5 fields */}
-      <ResearchInputCard onSubmit={handleInputSubmit} />
+      <ResearchInputCard onSubmit={handleInputSubmit} onLaunchDemo={onLaunchDemo} />
 
 
       {/* Statistics Cards */}
@@ -291,13 +308,14 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           </div>
 
           <div className="space-y-3">
-            {SAMPLE_RESEARCH_SESSIONS.map((session) => (
+            {(recentSessions.length > 0 ? recentSessions : SAMPLE_RESEARCH_SESSIONS).map((session) => (
               <div
                 key={session.id}
-                className="p-4 rounded-xl bg-slate-900/60 border border-slate-800/80 hover:border-slate-700 transition"
+                onClick={() => onSelectSession ? onSelectSession(session.id) : onNavigate('history')}
+                className="p-4 rounded-xl bg-slate-900/60 border border-slate-800/80 hover:border-purple-500/40 cursor-pointer transition"
               >
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-mono text-slate-400">{session.id}</span>
+                  <span className="font-mono text-slate-400">{session.id.length > 12 ? `${session.id.substring(0, 8)}...` : session.id}</span>
                   <span
                     className={`px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase ${
                       session.status === 'completed'
@@ -309,21 +327,23 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                   </span>
                 </div>
 
-                <h5 className="text-sm font-semibold text-white mt-1.5 line-clamp-1">
+                <h5 className="text-sm font-semibold text-white mt-1.5 line-clamp-1 hover:text-purple-300 transition">
                   {session.topic}
                 </h5>
 
                 <p className="text-xs text-slate-400 mt-1 line-clamp-2 leading-relaxed">
-                  {session.summary}
+                  {session.summary || `Autonomous research session for '${session.topic}'.`}
                 </p>
 
                 <div className="mt-3 pt-2.5 border-t border-slate-800/60 flex items-center justify-between text-[11px] text-slate-400">
                   <div className="flex items-center space-x-2">
-                    <span>{session.papers_count} papers</span>
+                    <span>{session.papers_count || 0} papers</span>
                     <span>•</span>
-                    <span className="text-purple-400">{session.gaps_count} gaps</span>
+                    <span className="text-purple-400">{session.gaps_count || 0} gaps</span>
                   </div>
-                  <span className="text-slate-400">{session.created_at.split(' ')[0]}</span>
+                  <span className="text-slate-400">
+                    {session.created_at ? new Date(session.created_at).toLocaleDateString() : 'Recent'}
+                  </span>
                 </div>
               </div>
             ))}

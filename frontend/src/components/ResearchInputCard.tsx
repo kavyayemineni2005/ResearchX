@@ -4,11 +4,13 @@ import { ResearchInputParams } from '../types';
 
 interface ResearchInputCardProps {
   onSubmit: (params: ResearchInputParams) => void;
+  onLaunchDemo?: () => void;
   isLoading?: boolean;
 }
 
 export const ResearchInputCard: React.FC<ResearchInputCardProps> = ({
   onSubmit,
+  onLaunchDemo,
   isLoading = false
 }) => {
   const [topic, setTopic] = useState('');
@@ -20,19 +22,29 @@ export const ResearchInputCard: React.FC<ResearchInputCardProps> = ({
 
   const suggestedTopics = [
     {
-      topic: 'Direct Preference Optimization vs RLHF in Reasoning',
-      area: 'Artificial Intelligence & ML',
-      questions: 'Does length normalization mitigate superficial verbosity on GSM8K benchmark?'
+      topic: 'Precision Agriculture with Multispectral UAV Remote Sensing',
+      area: 'Agriculture & AgriTech',
+      questions: 'How does high-resolution spatial NDVI predict regional crop yield and soil moisture anomalies?'
     },
     {
-      topic: 'Self-Reflective RAG for Hallucination Mitigation',
-      area: 'Natural Language Processing',
-      questions: 'What is the inference latency overhead of dynamic reflection tokens?'
+      topic: 'Post-Quantum Cryptography & Lattice-Based Key Encapsulation',
+      area: 'Cybersecurity & Cryptography',
+      questions: 'What are the computational latency and memory tradeoffs of NIST Kyber vs classical RSA?'
     },
     {
-      topic: 'Kahneman-Tversky Prospect Theory for Model Alignment',
-      area: 'Artificial Intelligence & ML',
-      questions: 'How does unpaired binary feedback compare against pairwise human judgements?'
+      topic: 'CRISPR-Cas9 Off-Target Mutation Screening with Deep Models',
+      area: 'Healthcare & Medicine',
+      questions: 'Does multimodal sequence embedding predict non-homologous end-joining off-target cuts?'
+    },
+    {
+      topic: 'Zero-Knowledge Rollup Scalability and State Bloat in Blockchains',
+      area: 'Blockchain & Distributed Systems',
+      questions: 'Can state trie pruning reduce layer-2 transaction verification latency below 50ms?'
+    },
+    {
+      topic: 'Sim-to-Real Policy Transfer in Autonomous Drone Navigation',
+      area: 'Robotics & Control',
+      questions: 'Does dynamic domain randomization prevent catastrophic collision under aerodynamic wind gusts?'
     }
   ];
 
@@ -88,7 +100,7 @@ export const ResearchInputCard: React.FC<ResearchInputCardProps> = ({
               rows={2}
               value={topic}
               onChange={(e) => setTopic(e.target.value)}
-              placeholder="e.g. Empirical comparison of Direct Preference Optimization vs Reinforcement Learning on long-context deductive reasoning..."
+              placeholder="Enter ANY scientific research topic across AI, Agriculture, Healthcare, Cybersecurity, Blockchain, Robotics, Energy, etc..."
               className="w-full pl-10 pr-4 py-2.5 bg-slate-950/90 border border-slate-700/80 rounded-xl text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition shadow-inner resize-none"
               required
             />
@@ -203,16 +215,28 @@ export const ResearchInputCard: React.FC<ResearchInputCardProps> = ({
           </div>
         )}
 
-        {/* Submit Button */}
-        <div className="pt-2 flex items-center justify-between">
-          <span className="text-xs text-slate-400">
-            Initializes autonomous multi-stage workflow in SQLite session memory
-          </span>
+        {/* Action Buttons: Autonomous Research vs Separate Demo Showcase */}
+        <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-slate-800/80">
+          <div className="flex items-center space-x-3">
+            <span className="text-xs text-slate-400">
+              Unique session isolated in SQLite memory
+            </span>
+            {onLaunchDemo && (
+              <button
+                type="button"
+                onClick={onLaunchDemo}
+                className="px-3 py-1.5 rounded-lg bg-purple-950/50 hover:bg-purple-900/60 border border-purple-700/50 text-purple-300 hover:text-white text-xs font-medium transition"
+                title="Explore precomputed demonstration showcase without live execution"
+              >
+                <span>Launch Demo Mode</span>
+              </button>
+            )}
+          </div>
 
           <button
             type="submit"
             disabled={isLoading || !topic.trim()}
-            className="px-6 py-3 rounded-xl bg-gradient-to-r from-indigo-600 via-indigo-500 to-purple-600 hover:from-indigo-500 hover:to-purple-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold text-sm shadow-lg shadow-indigo-600/30 flex items-center space-x-2 transition-all duration-200 active:scale-95"
+            className="px-6 py-3 rounded-xl bg-gradient-to-r from-indigo-600 via-indigo-500 to-purple-600 hover:from-indigo-500 hover:to-purple-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold text-sm shadow-lg shadow-indigo-600/30 flex items-center justify-center space-x-2 transition-all duration-200 active:scale-95"
           >
             {isLoading ? (
               <>

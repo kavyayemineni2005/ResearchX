@@ -17,8 +17,11 @@ def create_research_run(db: Session, topic: str) -> ResearchRun:
 def get_research_run(db: Session, run_id: str) -> Optional[ResearchRun]:
     return db.query(ResearchRun).filter(ResearchRun.id == run_id).first()
 
-def get_all_research_runs(db: Session, limit: int = 20) -> List[ResearchRun]:
-    return db.query(ResearchRun).order_by(ResearchRun.created_at.desc()).limit(limit).all()
+def get_all_research_runs(db: Session, limit: int = 50, completed_only: bool = False) -> List[ResearchRun]:
+    q = db.query(ResearchRun)
+    if completed_only:
+        q = q.filter(ResearchRun.status == "completed")
+    return q.order_by(ResearchRun.created_at.desc()).limit(limit).all()
 
 def update_run_status(db: Session, run_id: str, status: str, summary: Optional[str] = None) -> Optional[ResearchRun]:
     run = db.query(ResearchRun).filter(ResearchRun.id == run_id).first()

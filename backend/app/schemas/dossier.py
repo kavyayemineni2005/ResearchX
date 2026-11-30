@@ -35,14 +35,17 @@ class HypothesisResponse(BaseModel):
     experiments: List[ExperimentDesignResponse] = []
 
 class ComparisonMatrixRow(BaseModel):
+    paper_id: Optional[str] = None
     paper_title: str
     arxiv_id: Optional[str] = None
     authors: str
     year: Optional[int] = None
+    research_problem: Optional[str] = None
     core_methodology: str
     datasets_used: str
     key_findings: str
     limitations: str
+    future_research: Optional[str] = None
 
 class ResearchDossierResponse(BaseModel):
     run: ResearchRunResponse

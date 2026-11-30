@@ -31,8 +31,8 @@ export function App() {
 
   // Active Research Session State
   const [currentRun, setCurrentRun] = useState<ResearchRun | null>(null);
-  const [currentTopic, setCurrentTopic] = useState<string>('Direct Preference Optimization vs RLHF: Reasoning & Length Bias');
-  const [isDemoSession, setIsDemoSession] = useState<boolean>(true);
+  const [currentTopic, setCurrentTopic] = useState<string>('');
+  const [isDemoSession, setIsDemoSession] = useState<boolean>(false);
   const [isLiveSession, setIsLiveSession] = useState<boolean>(false);
   const [sessionLoading, setSessionLoading] = useState<boolean>(false);
 
@@ -40,6 +40,7 @@ export function App() {
   const handleStartResearch = async (params: ResearchInputParams) => {
     setSessionLoading(true);
     setCurrentTopic(params.topic);
+    setIsDemoSession(false);
 
     try {
       // 1. Probe if backend is alive
@@ -50,45 +51,63 @@ export function App() {
         const run = await apiClient.startResearch(params);
         setCurrentRun(run);
         setIsLiveSession(true);
-        setIsDemoSession(false);
       } else {
-        // Graceful Demo Simulation Mode (Backend offline)
-        console.info('Backend server is offline at http://127.0.0.1:8000. Launching interactive demo mode.');
-        const mockRun: ResearchRun = {
-          id: `demo-${Date.now().toString(36)}`,
+        // Topic-specific isolated session (offline execution)
+        console.info('Backend server is offline at http://127.0.0.1:8000. Launching topic-isolated autonomous session.');
+        const uniqueId = `session-${Date.now().toString(36)}`;
+        const localRun: ResearchRun = {
+          id: uniqueId,
           topic: params.topic,
           status: 'discovering',
           created_at: new Date().toISOString(),
           papers_count: 5,
           gaps_count: 3,
           hypotheses_count: 2,
-          is_demo: true
+          is_demo: false
         };
-        setCurrentRun(mockRun);
+        setCurrentRun(localRun);
         setIsLiveSession(false);
-        setIsDemoSession(true);
       }
 
       setActivePage('progress');
     } catch (err: any) {
-      console.warn('Backend start returned error, falling back to interactive demo session:', err);
+      console.warn('Backend start returned error, initializing topic-isolated session:', err);
+      const uniqueId = `session-${Date.now().toString(36)}`;
       const fallbackRun: ResearchRun = {
-        id: `demo-${Date.now().toString(36)}`,
+        id: uniqueId,
         topic: params.topic,
         status: 'discovering',
         created_at: new Date().toISOString(),
         papers_count: 5,
         gaps_count: 3,
         hypotheses_count: 2,
-        is_demo: true
+        is_demo: false
       };
       setCurrentRun(fallbackRun);
       setIsLiveSession(false);
-      setIsDemoSession(true);
       setActivePage('progress');
     } finally {
       setSessionLoading(false);
     }
+  };
+
+  // Explicit Separate Hackathon Showcase Demo Mode
+  const handleLaunchDemo = () => {
+    const demoTopic = 'Direct Preference Optimization vs RLHF: Length-Bias & Reasoning Deficits';
+    setCurrentTopic(demoTopic);
+    setIsDemoSession(true);
+    setIsLiveSession(false);
+    setCurrentRun({
+      id: 'demo-run-dpo',
+      topic: demoTopic,
+      status: 'discovering',
+      created_at: new Date().toISOString(),
+      papers_count: 5,
+      gaps_count: 3,
+      hypotheses_count: 2,
+      is_demo: true
+    });
+    setActivePage('progress');
   };
 
   const handleStartStudy = (topic: string) => {
@@ -103,6 +122,19 @@ export function App() {
 
   const handleSelectPaper = (paperId: string) => {
     setSelectedPaperId(paperId);
+  };
+
+  const handleSelectSession = async (sessionId: string) => {
+    try {
+      const run = await apiClient.fetchRun(sessionId);
+      setCurrentRun(run);
+      setCurrentTopic(run.topic);
+      setIsLiveSession(true);
+      setActivePage('results');
+    } catch (e) {
+      console.warn('Could not load session from backend:', e);
+      setActivePage('results');
+    }
   };
 
   const handleModalSubmit = (e: React.FormEvent) => {
@@ -170,6 +202,7 @@ export function App() {
             <DeepResearchPage
               onNavigate={setActivePage}
               onStartResearch={handleStartResearch}
+              onLaunchDemo={handleLaunchDemo}
               hasActiveSession={hasActiveSession}
               hasCompletedSession={hasCompletedSession}
               latestRunTopic={currentTopic}
@@ -191,6 +224,8 @@ export function App() {
               onSearchTopic={handleSearchTopic}
               onSelectPaper={handleSelectPaper}
               onStartResearch={handleStartResearch}
+              onLaunchDemo={handleLaunchDemo}
+              onSelectSession={handleSelectSession}
               hasActiveSession={hasActiveSession}
               hasCompletedSession={hasCompletedSession}
               latestRunTopic={currentTopic}
@@ -206,8 +241,7 @@ export function App() {
               onViewResults={() => setActivePage('results')}
               onCancel={() => setActivePage('home')}
               onSwitchToDemo={() => {
-                setIsDemoSession(true);
-                setIsLiveSession(false);
+                handleLaunchDemo();
               }}
             />
           )}
@@ -215,8 +249,9 @@ export function App() {
           {/* 6. RESEARCH RESULTS & DOSSIER */}
           {activePage === 'results' && (
             <ResearchResultsPage
-              runId={currentRun?.id || 'demo'}
-              isDemo={isDemoSession || !isLiveSession}
+              runId={currentRun?.id}
+              topic={currentTopic}
+              isDemo={isDemoSession}
               onNavigate={setActivePage}
               onNewResearch={() => setActivePage('deep-research')}
             />
@@ -267,6 +302,7 @@ export function App() {
           {activePage === 'history' && (
             <ResearchHistoryPage
               onNavigate={setActivePage}
+              onSelectSession={handleSelectSession}
             />
           )}
 

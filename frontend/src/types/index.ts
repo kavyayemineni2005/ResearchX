@@ -70,14 +70,17 @@ export interface Paper {
 }
 
 export interface ComparisonRow {
+  paper_id?: string;
   paper_title: string;
   arxiv_id?: string;
   authors: string;
   year?: number;
+  research_problem?: string;
   core_methodology: string;
   datasets_used: string;
   key_findings: string;
   limitations: string;
+  future_research?: string;
 }
 
 export interface SupportingEvidence {
@@ -156,6 +159,66 @@ export interface ResearchDossier {
   is_demo?: boolean;
 }
 
+export interface UniversalSearchParams {
+  query: string;
+  search_mode?: 'quick_answer' | 'deep_study';
+  difficulty?: 'Beginner' | 'Intermediate' | 'Advanced';
+  conversation_history?: Array<{ query: string; answer: string }>;
+  api_key?: string;
+  provider?: string;
+}
+
+export interface SourceCitationData {
+  title: string;
+  source_type: string;
+  url?: string;
+  relevance: string;
+}
+
+export interface BestPdfReferenceData {
+  title: string;
+  authors?: string;
+  year?: number;
+  abstract?: string;
+  source: string;
+  pdf_url: string;
+  source_url?: string;
+}
+
+export interface DeadlineItemData {
+  id: string;
+  title: string;
+  date: string;
+  days_left: number;
+  category: string;
+  organization: string;
+  official_link: string;
+  verified: boolean;
+}
+
+export interface UniversalSearchData {
+  query: string;
+  search_mode?: 'quick_answer' | 'deep_study';
+  detected_domain: string;
+  difficulty: string;
+  ai_provider: string;
+  model_name: string;
+  is_live_ai: boolean;
+  query_intent?: 'simple_educational' | 'programming_question' | 'general_knowledge' | 'academic_research' | 'paper_search';
+  is_research_query?: boolean;
+  introduction: string;
+  simple_explanation: string;
+  detailed_explanation: string;
+  real_world_examples: Array<{ title: string; description: string }>;
+  important_points: string[];
+  conclusion: string;
+  suggested_followups: string[];
+  citations?: SourceCitationData[];
+  best_pdf?: BestPdfReferenceData | null;
+  code_or_formula_snippet?: string;
+  diagram_ascii?: string;
+}
+
 export interface StudyPackParams {
   topic: string;
   level?: string;
@@ -165,7 +228,7 @@ export interface StudyPackParams {
 }
 
 // ==========================================
-// STUDENT STUDY MODE TYPES (Universal AI Assistant)
+// STUDENT STUDY MODE COMPLETE SCHEMAS (A through I)
 // ==========================================
 
 export interface StudyStatus {
@@ -175,12 +238,155 @@ export interface StudyStatus {
   message: string;
 }
 
+// Section A: Topic Overview
+export interface TopicOverviewData {
+  introduction: string;
+  definition: string;
+  importance: string;
+  real_world_applications: string[];
+  prerequisites: string[];
+}
+
+// Section B: Simple Explanation
 export interface SimpleExplanationData {
   eli5: string;
   analogy: string;
   core_concept: string;
+  step_by_step_breakdown?: string[];
+  technical_terms_explained?: Array<{ term: string; meaning: string }>;
 }
 
+// Section C: Detailed Study Notes
+export interface DetailedStudyNoteData {
+  section_title: string;
+  subtopics?: string[];
+  content: string;
+  key_definitions: string[];
+  working_principles?: string;
+  advantages?: string[];
+  disadvantages?: string[];
+  applications?: string[];
+  key_differences_or_comparisons?: string;
+  formulas_or_syntax?: string;
+  bullets: string[];
+}
+
+export type StudyNoteSectionData = DetailedStudyNoteData;
+
+// Section D: Examples
+export interface SolvedExampleData {
+  title: string;
+  problem_statement: string;
+  step_by_step_solution: string[];
+  code_or_formula_block?: string;
+  diagram_or_flowchart_ascii?: string;
+  explanation: string;
+}
+
+export interface PracticalExampleData {
+  title: string;
+  domain: string;
+  scenario: string;
+  how_it_applies: string;
+}
+
+export type RealWorldExampleData = PracticalExampleData;
+
+// Section E: Exam Preparation
+export interface ExamQuestionData {
+  q_type: string;
+  marks: number;
+  question: string;
+  model_answer: string;
+  rubric: string;
+  frequently_tested_aspects?: string[];
+  points_to_remember?: string[];
+}
+
+export type ImportantQuestionData = {
+  question: string;
+  category: string;
+  model_answer: string;
+  key_marking_points: string[];
+};
+
+export type ShortLongQuestionData = {
+  q_type: string;
+  marks: number;
+  question: string;
+  model_answer: string;
+  rubric: string;
+};
+
+// Section F: MCQ Practice
+export interface MCQItemData {
+  id: number;
+  question: string;
+  options: string[];
+  correct_index: number;
+  explanation: string;
+}
+
+// Section G: Revision Material
+export interface RevisionMaterialData {
+  summary: string;
+  quick_revision_notes: string[];
+  key_definitions: string[];
+  important_formulas_or_syntax: string[];
+  last_minute_checklist: string[];
+}
+
+export type QuickRevisionNotesData = {
+  summary_card: string;
+  key_takeaways: string[];
+  formula_cheat_sheet: string[];
+  common_mistakes_to_avoid: string[];
+};
+
+// Section H: Practice Test
+export interface PracticeTestQuestionData {
+  id: number;
+  difficulty: string;
+  marks: number;
+  question: string;
+  model_answer: string;
+  rubric: string;
+  explanation: string;
+}
+
+export interface PracticeTestData {
+  title: string;
+  duration_minutes: number;
+  total_marks: number;
+  instructions: string[];
+  questions: PracticeTestQuestionData[];
+}
+
+export type PracticeQuizData = {
+  title: string;
+  duration_minutes: number;
+  total_marks: number;
+  instructions: string[];
+  questions: any[];
+};
+
+// Section I: Study Plan
+export interface StudySessionData {
+  session_number: number;
+  day_or_period: string;
+  focus_topic: string;
+  goals: string[];
+  practice_and_revision: string;
+}
+
+export interface StudyPlanData {
+  title: string;
+  total_duration_hours: number;
+  suggested_timeline_days: number;
+  sessions: StudySessionData[];
+}
+
+// Legacy syllabus & components
 export interface SyllabusUnitData {
   unit_number: number;
   title: string;
@@ -193,67 +399,6 @@ export interface SyllabusData {
   estimated_hours: number;
   prerequisites: string[];
   units: SyllabusUnitData[];
-}
-
-export interface StudyNoteSectionData {
-  section_title: string;
-  content: string;
-  key_definitions: string[];
-  formulas_or_syntax?: string;
-  bullets: string[];
-}
-
-export interface RealWorldExampleData {
-  title: string;
-  domain: string;
-  scenario: string;
-  how_it_applies: string;
-}
-
-export interface ImportantQuestionData {
-  question: string;
-  category: string;
-  model_answer: string;
-  key_marking_points: string[];
-}
-
-export interface ShortLongQuestionData {
-  q_type: string;
-  marks: number;
-  question: string;
-  model_answer: string;
-  rubric: string;
-}
-
-export interface MCQItemData {
-  id: number;
-  question: string;
-  options: string[];
-  correct_index: number;
-  explanation: string;
-}
-
-export interface PracticeQuizQuestionData {
-  id: number;
-  marks: number;
-  question: string;
-  model_answer: string;
-  rubric: string;
-}
-
-export interface PracticeQuizData {
-  title: string;
-  duration_minutes: number;
-  total_marks: number;
-  instructions: string[];
-  questions: PracticeQuizQuestionData[];
-}
-
-export interface QuickRevisionNotesData {
-  summary_card: string;
-  key_takeaways: string[];
-  formula_cheat_sheet: string[];
-  common_mistakes_to_avoid: string[];
 }
 
 export interface StepByStepExplanationData {
@@ -280,15 +425,26 @@ export interface StudyPackData {
   is_live_ai: boolean;
   ai_configured?: boolean;
   setup_message?: string;
+
+  // Complete Sections A through I
+  topic_overview?: TopicOverviewData;
   simple_explanation: SimpleExplanationData;
+  detailed_study_notes: DetailedStudyNoteData[];
+  solved_examples?: SolvedExampleData[];
+  practical_examples?: PracticalExampleData[];
+  exam_questions?: ExamQuestionData[];
+  mcqs: MCQItemData[];
+  revision_material?: RevisionMaterialData;
+  practice_test?: PracticeTestData;
+  study_plan?: StudyPlanData;
+
+  // Legacy fields
   syllabus: SyllabusData;
-  detailed_study_notes: StudyNoteSectionData[];
   key_concepts_and_definitions?: ConceptDefinitionData[];
   step_by_step_explanations?: StepByStepExplanationData[];
   real_world_examples: RealWorldExampleData[];
   important_questions: ImportantQuestionData[];
   short_and_long_questions: ShortLongQuestionData[];
-  mcqs: MCQItemData[];
   practice_quiz: PracticeQuizData;
   quick_revision_notes: QuickRevisionNotesData;
 }

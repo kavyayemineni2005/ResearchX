@@ -7,10 +7,11 @@ interface ResearchInputProps {
 }
 
 const PRESET_TOPICS = [
-  "Direct Preference Optimization vs RLHF in Reasoning Models",
-  "Mitigating Hallucinations in Multi-Hop Retrieval-Augmented Generation",
-  "Efficient Low-Rank Adaptation (LoRA) for Long-Context LLMs",
-  "Zero-Shot Chain-of-Thought Calibration in Mathematical Proofs"
+  "Precision Agriculture with Multispectral UAV Remote Sensing",
+  "Post-Quantum Cryptography & Lattice-Based Key Encapsulation",
+  "CRISPR-Cas9 Off-Target Mutation Screening with Deep Models",
+  "Sim-to-Real Policy Transfer in Autonomous Drone Navigation",
+  "Zero-Knowledge Rollup Scalability in Distributed Ledgers"
 ];
 
 export const ResearchInput: React.FC<ResearchInputProps> = ({ onStart, isLoading }) => {
@@ -40,7 +41,7 @@ export const ResearchInput: React.FC<ResearchInputProps> = ({ onStart, isLoading
               type="text"
               value={topic}
               onChange={(e) => setTopic(e.target.value)}
-              placeholder="e.g., Mitigating LLM Hallucinations via Retrieval-Augmented Generation"
+              placeholder="Enter ANY scientific research topic across AI, Healthcare, Agriculture, Cybersecurity, Robotics..."
               className="w-full bg-slate-950 border border-slate-700/80 rounded-xl px-4 py-3.5 pl-11 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm transition"
               disabled={isLoading}
             />

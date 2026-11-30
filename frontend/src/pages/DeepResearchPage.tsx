@@ -28,6 +28,7 @@ import {
 interface DeepResearchPageProps {
   onNavigate: (page: NavigationPage) => void;
   onStartResearch: (params: ResearchInputParams) => void;
+  onLaunchDemo?: () => void;
   hasActiveSession?: boolean;
   hasCompletedSession?: boolean;
   latestRunTopic?: string;
@@ -36,6 +37,7 @@ interface DeepResearchPageProps {
 export const DeepResearchPage: React.FC<DeepResearchPageProps> = ({
   onNavigate,
   onStartResearch,
+  onLaunchDemo,
   hasActiveSession = false,
   hasCompletedSession = false,
   latestRunTopic
@@ -64,7 +66,16 @@ export const DeepResearchPage: React.FC<DeepResearchPageProps> = ({
             </p>
           </div>
 
-          <div className="flex items-center space-x-3 self-start lg:self-center">
+          <div className="flex items-center space-x-3 self-start lg:self-center flex-wrap gap-2">
+            {onLaunchDemo && (
+              <button
+                onClick={onLaunchDemo}
+                className="px-4 py-2 rounded-xl bg-purple-950/60 hover:bg-purple-900/60 text-purple-300 hover:text-white border border-purple-700/60 text-xs font-semibold flex items-center space-x-1.5 transition"
+                title="Launch precomputed demonstration dataset"
+              >
+                <span>Hackathon Demo Mode</span>
+              </button>
+            )}
             {hasCompletedSession && (
               <button
                 onClick={() => onNavigate('results')}
@@ -94,7 +105,7 @@ export const DeepResearchPage: React.FC<DeepResearchPageProps> = ({
               )}
               <span className="text-xs text-slate-300 font-mono">
                 {hasActiveSession ? '9-Stage Pipeline Running:' : 'Completed Dossier Available:'}{' '}
-                <strong className="text-white font-sans">{latestRunTopic || 'Direct Preference Optimization'}</strong>
+                <strong className="text-white font-sans">{latestRunTopic || 'Autonomous Research'}</strong>
               </span>
             </div>
             <button
@@ -109,7 +120,7 @@ export const DeepResearchPage: React.FC<DeepResearchPageProps> = ({
       </div>
 
       {/* Primary 9-Stage Research Input Card */}
-      <ResearchInputCard onSubmit={onStartResearch} />
+      <ResearchInputCard onSubmit={onStartResearch} onLaunchDemo={onLaunchDemo} />
 
       {/* Deep Research Feature Grid */}
       <div className="space-y-4">
